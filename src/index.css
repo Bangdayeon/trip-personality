@@ -11,8 +11,9 @@ body {
 }
 
 @keyframes photoFloat {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-7px); }
+  0%   { transform: rotate(10deg);  animation-timing-function: step-end; }
+  50%  { transform: rotate(-10deg); animation-timing-function: step-end; }
+  100% { transform: rotate(10deg); }
 }
 
 @font-face {

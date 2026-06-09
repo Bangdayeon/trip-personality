@@ -5,12 +5,12 @@ import { Helmet } from 'react-helmet-async'
 type Photo = { src: string; rotate: number; top: string; topMobile?: string; left: string; w: number; wMobile: number; h: number; floatDuration: number; floatDelay: number }
 
 const PHOTOS: Photo[] = [
-  { src: '/images/landing01.png', rotate: -8,  top: '15%',                   left: '50%', w: 158, wMobile: 142, h: 88, floatDuration: 3.2, floatDelay: 0   },
-  { src: '/images/landing02.png', rotate:  6,  top: '32%', topMobile: '35%', left: '74%', w: 172, wMobile: 155, h: 94, floatDuration: 3.8, floatDelay: 0.7 },
-  { src: '/images/landing03.png', rotate: -4,  top: '67%', topMobile: '63%', left: '74%', w: 114, wMobile: 103, h: 86, floatDuration: 3.5, floatDelay: 1.4 },
-  { src: '/images/landing04.png', rotate:  9,  top: '82%',                   left: '50%', w: 122, wMobile: 110, h: 90, floatDuration: 4.1, floatDelay: 0.3 },
-  { src: '/images/landing05.png', rotate: -6,  top: '67%', topMobile: '63%', left: '26%', w: 124, wMobile: 112, h: 92, floatDuration: 3.3, floatDelay: 1.1 },
-  { src: '/images/landing06.png', rotate:  4,  top: '32%', topMobile: '35%', left: '26%', w: 148, wMobile: 133, h: 86, floatDuration: 3.9, floatDelay: 0.9 },
+  { src: '/images/landing01.png', rotate: -8,  top: '15%',                   left: '50%', w: 158, wMobile: 104, h: 88, floatDuration: 2.4, floatDelay: 0   },
+  { src: '/images/landing02.png', rotate:  6,  top: 'calc(32% - 8px)', topMobile: 'calc(35% - 8px)', left: '74%', w: 172, wMobile: 113, h: 94, floatDuration: 2.8, floatDelay: 0.7 },
+  { src: '/images/landing03.png', rotate: -4,  top: 'calc(67% - 8px)', topMobile: 'calc(63% - 8px)', left: '74%', w: 114, wMobile: 76,  h: 86, floatDuration: 2.6, floatDelay: 1.4 },
+  { src: '/images/landing04.png', rotate:  9,  top: '82%',                                            left: '50%', w: 122, wMobile: 80,  h: 90, floatDuration: 3.0, floatDelay: 0.3 },
+  { src: '/images/landing05.png', rotate: -6,  top: 'calc(67% + 8px)', topMobile: 'calc(63% + 8px)', left: '26%', w: 124, wMobile: 82,  h: 92, floatDuration: 2.5, floatDelay: 1.1 },
+  { src: '/images/landing06.png', rotate:  4,  top: 'calc(32% + 8px)', topMobile: 'calc(35% + 8px)', left: '26%', w: 148, wMobile: 97,  h: 86, floatDuration: 2.9, floatDelay: 0.9 },
 ]
 
 function useIsMobile() {
@@ -50,19 +50,20 @@ export function LandingPage() {
               zIndex: 1,
             }}
           >
-            <div
-              style={{
-                transform: `rotate(${photo.rotate}deg)`,
-                animation: `photoFloat ${photo.floatDuration}s ease-in-out infinite ${photo.floatDelay}s`,
-              }}
-            >
-              <img
-                src={photo.src}
-                alt=""
-                draggable={false}
-                className="block"
-                style={{ width: isMobile ? photo.wMobile : photo.w }}
-              />
+            <div style={{ transform: `rotate(${photo.rotate}deg)` }}>
+              <div
+                style={{
+                  animation: `photoFloat ${photo.floatDuration}s linear infinite ${photo.floatDelay}s`,
+                }}
+              >
+                <img
+                  src={photo.src}
+                  alt=""
+                  draggable={false}
+                  className="block"
+                  style={{ width: isMobile ? photo.wMobile : photo.w }}
+                />
+              </div>
             </div>
           </div>
         ))}
@@ -79,7 +80,7 @@ export function LandingPage() {
             to="/test"
             className="inline-block text-gray-900 text-lg md:text-3xl px-8 py-3 rounded-full transition-colors hover:opacity-70"
           >
-            기록하기 &gt; &gt;
+            기록하기 &gt;&gt;
           </Link>
         </div>
       </div>
