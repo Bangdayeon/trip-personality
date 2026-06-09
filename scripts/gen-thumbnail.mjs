@@ -14,12 +14,24 @@ function linesSVG() {
   return Buffer.from(`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">${lines.join('')}</svg>`)
 }
 
+// 텍스트 SVG
+function textSVG() {
+  return Buffer.from(`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+    <text x="600" y="510"
+      font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif"
+      font-size="72" font-weight="700" fill="#1f2937" text-anchor="middle">나의 여행 스타일</text>
+    <text x="600" y="578"
+      font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif"
+      font-size="38" fill="#6b7280" text-anchor="middle">나는 어떤 여행을 좋아할까?</text>
+  </svg>`)
+}
+
 // 로고 리사이즈
 const { data: logoData, info } = await sharp('public/images/logo.png')
-  .resize(420, 420, { fit: 'inside', withoutEnlargement: false })
+  .resize(320, 320, { fit: 'inside', withoutEnlargement: false })
   .toBuffer({ resolveWithObject: true })
 
-const top  = Math.round((H - info.height) / 2)
+const top  = Math.round((H - info.height) / 2) - 60
 const left = Math.round((W - info.width)  / 2)
 
 await sharp({
@@ -28,8 +40,9 @@ await sharp({
   .composite([
     { input: linesSVG(), top: 0, left: 0 },
     { input: logoData, top, left },
+    { input: textSVG(), top: 0, left: 0 },
   ])
   .png()
   .toFile('public/images/thumbnail.png')
 
-console.log(`thumbnail.png 생성 완료 (${info.width}×${info.height} 로고, 중앙 배치)`)
+console.log(`thumbnail.png 생성 완료 (${info.width}×${info.height} 로고, 텍스트 포함)`)

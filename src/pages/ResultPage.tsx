@@ -172,26 +172,22 @@ export function ResultPage() {
               {name.trim() ? `${name.trim()}의 여행 스타일` : '나의 여행 스타일'}
             </p>
 
-            {/* 2열 테이블 (1~18) */}
-            <div className="w-full flex gap-3">
-              {([SCALE_ROWS.slice(0, 9), SCALE_ROWS.slice(9, 18)] as const).map((rows, colIdx) => (
-                <div key={colIdx} className="flex-1 min-w-0 border-t border-gray-300">
-                  {rows.map(({ questionId, label, emoji }) => {
-                    const val = getScaleValue(questionId)
-                    return (
-                      <div key={questionId} className="flex border-b border-gray-200">
-                        <div className="py-2 px-2 border-r border-gray-200 text-sm text-gray-800 flex items-center gap-1 flex-1">
-                          <span className="shrink-0">{emoji}</span>
-                          <span>{label}</span>
-                        </div>
-                        <div className="w-16 py-2 px-2 text-sm flex items-center shrink-0">
-                          {val !== null ? <LevelDisplay value={val} /> : <span className="text-gray-300">-</span>}
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              ))}
+            {/* 2열 그리드 (1~18) */}
+            <div className="w-full grid grid-cols-2 gap-x-6 gap-y-3">
+              {SCALE_ROWS.map(({ questionId, label, emoji }) => {
+                const val = getScaleValue(questionId)
+                return (
+                  <div key={questionId} className="flex flex-col">
+                    <span className="text-sm text-gray-800 flex items-center gap-1">
+                      <span>{emoji}</span>
+                      <span>{label}</span>
+                    </span>
+                    <span className="text-sm text-gray-500 pl-1">
+                      → {val !== null ? <LevelDisplay value={val} /> : <span className="text-gray-300">-</span>}
+                    </span>
+                  </div>
+                )
+              })}
             </div>
 
             {/* 순위 (19~20) - 표 없이 */}
