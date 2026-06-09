@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'KyoboHandwriting', sans-serif;
+  background-color: #fdfbf0;
+  background-image:
+    repeating-linear-gradient(transparent, transparent 31px, rgb(55 65 81 / 0.22) 31px, rgb(55 65 81 / 0.22) 32px),
+    linear-gradient(90deg, transparent 59px, rgb(239 68 68 / 0.35) 59px, rgb(239 68 68 / 0.35) 60px, transparent 60px);
+}
+
+@keyframes photoFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-7px); }
+}
+
+@font-face {
+  font-family: 'Memoment';
+  src: url('/MemomentKkukkukk.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'KyoboHandwriting';
+  src: url('/fonts/KyoboHandwriting2025lyb.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'GriunPolFairness';
+  src: url('/fonts/Griun_PolFairness-Rg.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
