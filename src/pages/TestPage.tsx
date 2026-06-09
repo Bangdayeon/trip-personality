@@ -27,13 +27,6 @@ export function TestPage() {
   ).length
   const allAnswered = answeredCount === questions.length
 
-  // 첫 번째 미응답 질문 인덱스 — 이후 질문들은 disabled
-  const firstUnansweredIndex = questions.findIndex(
-    (q) => !isFullyAnswered(answers.find((a) => a.questionId === q.id), q)
-  )
-  const isEnabled = (index: number) =>
-    firstUnansweredIndex === -1 || index <= firstUnansweredIndex
-
   // focusedIndex 바뀔 때 해당 질문으로 스크롤 (초기 마운트 제외)
   useEffect(() => {
     if (!isMounted.current) {
@@ -81,9 +74,7 @@ export function TestPage() {
                 key={question.id}
                 ref={(el) => { questionRefs.current[index] = el }}
                 onClickCapture={() => setFocusedIndex(index)}
-                className={`transition-opacity duration-200 ${isFocused ? 'opacity-100' : 'opacity-50'} ${
-                  !isEnabled(index) ? 'pointer-events-none' : ''
-                }`}
+                className={`transition-opacity duration-200 ${isFocused ? 'opacity-100' : 'opacity-50'}`}
               >
                 <QuestionItem
                   question={question}

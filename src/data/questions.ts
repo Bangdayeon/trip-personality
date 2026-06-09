@@ -83,7 +83,7 @@ export const questions: Question[] = [
     text: '맛집이라면 줄을 오래 서도 괜찮다.',
     axis: 'foodie',
     direction: 'positive',
-    labels: { agree: '2시간도 가능', middle: '', disagree: '30분 이하 가능' },
+    labels: { agree: '2시간도 가능', middle: '', disagree: '30분 이하\n가능' },
   },
   {
     id: 'q_food3',
@@ -100,7 +100,7 @@ export const questions: Question[] = [
     text: '숙소는 잠만 잘 수 있으면 된다.',
     axis: 'budget',
     direction: 'positive',
-    labels: { agree: '4~8인 도미토리 갠춘', middle: '', disagree: '편해야됨. 무조건 호텔' },
+    labels: { agree: '4~8인\n도미토리 갠춘', middle: '', disagree: '편해야됨\n무조건 호텔' },
   },
   {
     id: 'q_budget2',
@@ -173,7 +173,7 @@ export const questions: Question[] = [
       { id: 'shopping', text: '쇼핑' },
       { id: 'food', text: '맛집' },
       { id: 'culture', text: '현지 문화' },
-      { id: 'tradition', text: '현지 전통' },
+      { id: 'healing', text: '힐링' },
     ],
   },
 ]

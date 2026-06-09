@@ -67,6 +67,26 @@ function getLabelForPoint(point: number, labels: ScaleLabels): string {
   return ''
 }
 
+function ResponsiveLabel({ text }: { text: string }) {
+  const parts = text.split('\n')
+  if (parts.length === 1) return <>{text}</>
+  return (
+    <>
+      {parts.map((part, i) => (
+        <span key={i}>
+          {i > 0 && (
+            <>
+              <br className="block md:hidden" />
+              <span className="hidden md:inline"> </span>
+            </>
+          )}
+          {part}
+        </span>
+      ))}
+    </>
+  )
+}
+
 export function ScaleSelector({ value, onChange, disabled = false, labels }: ScaleSelectorProps) {
   const hasLabels = labels !== undefined
 
@@ -88,13 +108,13 @@ export function ScaleSelector({ value, onChange, disabled = false, labels }: Sca
                 className={`flex items-center justify-center transition-opacity ${
                   disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:opacity-75'
                 }`}
-                style={{ width: size, height: size }}
+                style={{ width: 56, height: 56 }}
               >
                 <RoughCircle size={size} selected={value === point} colors={colors} />
               </button>
               {hasLabels && (
-                <span className="text-lg text-gray-400 text-center leading-tight min-h-[1rem] px-0.5 w-full" style={{ whiteSpace: 'pre-line' }}>
-                  {getLabelForPoint(point, labels)}
+                <span className="text-sm md:text-lg text-gray-400 text-center leading-tight min-h-[1rem] px-0.5 w-full">
+                  <ResponsiveLabel text={getLabelForPoint(point, labels)} />
                 </span>
               )}
             </div>

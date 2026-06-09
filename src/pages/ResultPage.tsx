@@ -1,76 +1,40 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import html2canvas from 'html2canvas'
 import rough from 'roughjs'
 import { useQuiz } from '../context/QuizContext'
 import { questions } from '../data/questions'
-import { calculateAxisScores } from '../utils/scoring'
-import { RankingAnswer } from '../types'
+import { ScaleAnswer, RankingAnswer } from '../types'
 
-// ── Axis 표시 설정 ────────────────────────────────────────────
-const AXIS_CONFIG: { axis: string; left: string; right: string }[] = [
-  { axis: 'planning',    left: '즉흥적', right: '계획적'   },
-  { axis: 'activity',   left: '여유',   right: '부지런'   },
-  { axis: 'urban',      left: '자연',   right: '도시'     },
-  { axis: 'budget',     left: '소비',   right: '절약'     },
-  { axis: 'foodie',     left: '힐링',   right: '액티비티' },
-  { axis: 'sensitivity',left: '덤덤',    right: '섬세'     },
+// ── 항목 정의 ─────────────────────────────────────────────────
+const SCALE_ROWS: { questionId: string; label: string; emoji: string }[] = [
+  { questionId: 'q_plan1',   label: '계획적임',      emoji: '🕖' },
+  { questionId: 'q_plan2',   label: '유동적임',      emoji: '🏊‍♀️' },
+  { questionId: 'q_plan3',   label: '변수에 강함',   emoji: '💪' },
+  { questionId: 'q_act1',    label: '잘 걸음',       emoji: '🚶‍♀️' },
+  { questionId: 'q_act2',    label: '부지런함',      emoji: '🏃‍♀️' },
+  { questionId: 'q_act3',    label: '알찬 일정 좋아함', emoji: '🌝' },
+  { questionId: 'q_act4',    label: '카페 휴식 좋아함', emoji: '☕️' },
+  { questionId: 'q_sens1',   label: '더위/추위를 탐', emoji: '☀️' },
+  { questionId: 'q_food1',   label: '음식을 가림',   emoji: '🥒' },
+  { questionId: 'q_food2',   label: '대기를 잘 함',  emoji: '😑' },
+  { questionId: 'q_food3',   label: '술을 마심',     emoji: '🍺' },
+  { questionId: 'q_budget1', label: '숙소를 안가림', emoji: '🛌' },
+  { questionId: 'q_budget2', label: '돈을 아낌',     emoji: '💸' },
+  { questionId: 'q_shop1',   label: '쇼핑을 좋아함', emoji: '🛍️' },
+  { questionId: 'q_sub1',    label: '오타쿠임',      emoji: '📚' },
+  { questionId: 'q_sight1',  label: '관광지를 좋아함', emoji: '🏜️' },
+  { questionId: 'q_photo1',  label: '사진찍기 좋아함', emoji: '📷' },
+  { questionId: 'q_urban1',  label: '도시를 좋아함', emoji: '🏙️' },
 ]
 
-function score5(score: number): string {
-  if (score >= 80) return '짱좋음'
-  if (score >= 60) return '굿굿'
-  if (score >= 40) return '그럭저럭'
-  if (score >= 20) return '흠'
-  return '그닥'
-}
+const LEVELS = ['네!!', '네', '보통', '아니오', '아니오!!'] as const
 
-const RANKING_CONFIG: { questionId: string; icon: string }[] = [
-  { questionId: 'q_foodrank',    icon: '🍜' },
-  { questionId: 'q_purposerank', icon: '✈️' },
+const RANK_ROWS: { questionId: string; label: string; emoji: string }[] = [
+  { questionId: 'q_foodrank',    label: '좋아하는 음식', emoji: '🍚' },
+  { questionId: 'q_purposerank', label: '여행 목적',     emoji: '🛣️' },
 ]
-
-// ── RoughAxisBar ──────────────────────────────────────────────
-const BAR_W = 180
-const BAR_H = 22
-
-function RoughAxisBar({ score }: { score: number }) {
-  const svgRef = useRef<SVGSVGElement>(null)
-
-  useEffect(() => {
-    const svg = svgRef.current
-    if (!svg) return
-    while (svg.firstChild) svg.removeChild(svg.firstChild)
-
-    const rc = rough.svg(svg)
-    const y = BAR_H / 2
-    const dotX = 4 + (score / 100) * (BAR_W - 8)
-
-    svg.appendChild(rc.line(4, y, BAR_W - 4, y, {
-      roughness: 0.8,
-      stroke: '#9ca3af',
-      strokeWidth: 1.4,
-    }))
-    svg.appendChild(rc.circle(dotX, y, 10, {
-      roughness: 0.9,
-      stroke: '#374151',
-      strokeWidth: 1.6,
-      fill: '#374151',
-      fillStyle: 'solid',
-    }))
-  }, [score])
-
-  return (
-    <svg
-      ref={svgRef}
-      viewBox={`0 0 ${BAR_W} ${BAR_H}`}
-      width={BAR_W}
-      height={BAR_H}
-      style={{ display: 'block', overflow: 'visible' }}
-    />
-  )
-}
 
 // ── RoughCardBorder ───────────────────────────────────────────
 function RoughCardBorder({ targetRef }: { targetRef: React.RefObject<HTMLDivElement> }) {
@@ -87,7 +51,6 @@ function RoughCardBorder({ targetRef }: { targetRef: React.RefObject<HTMLDivElem
       svg!.setAttribute('height', String(height))
       svg!.setAttribute('viewBox', `0 0 ${width} ${height}`)
       while (svg!.firstChild) svg!.removeChild(svg!.firstChild)
-
       const rc = rough.svg(svg!)
       svg!.appendChild(rc.rectangle(4, 4, width - 8, height - 8, {
         roughness: 2.2,
@@ -113,36 +76,41 @@ function RoughCardBorder({ targetRef }: { targetRef: React.RefObject<HTMLDivElem
   )
 }
 
+// ── 5단계 표시 ────────────────────────────────────────────────
+function LevelDisplay({ value }: { value: number }) {
+  return (
+    <span className="text-gray-900 font-bold">{LEVELS[value - 1]}</span>
+  )
+}
+
 // ── ResultPage ────────────────────────────────────────────────
 export function ResultPage() {
   const { state, dispatch } = useQuiz()
   const navigate = useNavigate()
   const cardRef = useRef<HTMLDivElement>(null)
   const [saving, setSaving] = useState(false)
+  const [name, setName] = useState('')
 
   useEffect(() => {
     if (state.answers.length === 0) navigate('/', { replace: true })
   }, [state.answers.length, navigate])
 
-  const scores = useMemo(
-    () => calculateAxisScores(state.answers, questions),
-    [state.answers]
-  )
+  function getScaleValue(questionId: string): number | null {
+    const a = state.answers.find(
+      (a) => a.questionId === questionId && 'value' in a
+    ) as ScaleAnswer | undefined
+    return a?.value ?? null
+  }
 
-  const rankings = useMemo(() => {
-    return RANKING_CONFIG.map(({ questionId, icon }) => {
-      const answer = state.answers.find(
-        (a) => a.questionId === questionId && 'ranking' in a
-      ) as RankingAnswer | undefined
-
-      const question = questions.find((q) => q.id === questionId)
-      if (!answer || !question || question.type !== 'ranking') return null
-
-      const optionMap = Object.fromEntries(question.options.map((o) => [o.id, o.text]))
-      const ranked = answer.ranking.map((id) => optionMap[id]).filter(Boolean)
-      return { icon, text: ranked.join(' > ') }
-    }).filter(Boolean) as { icon: string; text: string }[]
-  }, [state.answers])
+  function getRankingText(questionId: string): string | null {
+    const a = state.answers.find(
+      (a) => a.questionId === questionId && 'ranking' in a
+    ) as RankingAnswer | undefined
+    const q = questions.find((q) => q.id === questionId)
+    if (!a || !q || q.type !== 'ranking') return null
+    const map = Object.fromEntries(q.options.map((o) => [o.id, o.text]))
+    return a.ranking.map((id) => map[id]).filter(Boolean).join(' > ')
+  }
 
   async function saveImage() {
     if (!cardRef.current) return
@@ -153,10 +121,21 @@ export function ResultPage() {
         scale: 2,
         useCORS: true,
       })
-      const a = document.createElement('a')
-      a.href = canvas.toDataURL('image/png')
-      a.download = '나의여행스타일.png'
-      a.click()
+      const blob = await new Promise<Blob>((resolve, reject) =>
+        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png')
+      )
+      const isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0
+      const file = new File([blob], '나의여행스타일.png', { type: 'image/png' })
+      if (isMobile && navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file] })
+      } else {
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = '나의여행스타일.png'
+        a.click()
+        URL.revokeObjectURL(url)
+      }
     } finally {
       setSaving(false)
     }
@@ -169,48 +148,65 @@ export function ResultPage() {
       </Helmet>
 
       <div className="min-h-screen flex flex-col items-center justify-center px-4 py-16">
-        {/* 카드 */}
+        {/* 이름 입력 */}
+        <div className="w-full max-w-2xl mb-4 flex items-center gap-2 text-lg text-gray-700">
+          <span>이름</span>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="홍길동"
+            className="bg-transparent border-b border-gray-400 outline-none flex-1 text-lg text-gray-800"
+            style={{ fontFamily: "'KyoboHandwriting', sans-serif" }}
+          />
+        </div>
+
         <div
           ref={cardRef}
-          className="relative w-full max-w-sm p-8"
+          className="relative w-full max-w-2xl"
           style={{ background: '#fdfbf0' }}
         >
           <RoughCardBorder targetRef={cardRef} />
 
-          <div className="relative z-10">
-            <p className="text-3xl text-gray-800 mb-8 text-center">나의 여행 스타일</p>
+          <div className="relative z-10 p-8">
+            <p className="text-2xl text-gray-800 mb-6 text-center">
+              {name.trim() ? `${name.trim()}의 여행 스타일` : '나의 여행 스타일'}
+            </p>
 
-            {/* Axis 바 목록 */}
-            <div className="flex flex-col items-center gap-5 mb-8">
-              {AXIS_CONFIG.map(({ axis, left, right }) => {
-                const score = scores[axis]
-                if (score === undefined) return null
+            {/* 2열 테이블 (1~18) */}
+            <div className="w-full flex gap-3">
+              {([SCALE_ROWS.slice(0, 9), SCALE_ROWS.slice(9, 18)] as const).map((rows, colIdx) => (
+                <div key={colIdx} className="flex-1 min-w-0 border-t border-gray-300">
+                  {rows.map(({ questionId, label, emoji }) => {
+                    const val = getScaleValue(questionId)
+                    return (
+                      <div key={questionId} className="flex border-b border-gray-200">
+                        <div className="py-2 px-2 border-r border-gray-200 text-sm text-gray-800 flex items-center gap-1 flex-1">
+                          <span className="shrink-0">{emoji}</span>
+                          <span>{label}</span>
+                        </div>
+                        <div className="w-16 py-2 px-2 text-sm flex items-center shrink-0">
+                          {val !== null ? <LevelDisplay value={val} /> : <span className="text-gray-300">-</span>}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
+
+            {/* 순위 (19~20) - 표 없이 */}
+            <div className="mt-4 space-y-2">
+              {RANK_ROWS.map(({ questionId, label, emoji }) => {
+                const text = getRankingText(questionId)
                 return (
-                  <div key={axis} className="flex items-center gap-3">
-                    <span className="text-lg text-gray-500 w-16 text-right shrink-0">{left}</span>
-                    <RoughAxisBar score={score} />
-                    <span className="text-lg text-gray-500 w-16 shrink-0">{right}</span>
+                  <div key={questionId} className="flex items-start gap-2 text-sm text-gray-700">
+                    <span>{emoji}</span>
+                    <span className="text-gray-400 shrink-0">{label}</span>
+                    <span>{text ?? <span className="text-gray-300">-</span>}</span>
                   </div>
                 )
               })}
             </div>
-
-            {/* 사진 / 쇼핑 텍스트 */}
-            <div className="flex justify-center gap-6 mb-6 text-lg text-gray-600">
-              <span>📸 사진 {score5(scores['photography'] ?? 50)}</span>
-              <span>🛍 쇼핑 {score5(scores['shopping'] ?? 50)}</span>
-            </div>
-
-            {/* Ranking 결과 */}
-            {rankings.length > 0 && (
-              <div className="flex flex-col items-center gap-2">
-                {rankings.map(({ icon, text }) => (
-                  <p key={icon} className="text-lg text-gray-700 text-center">
-                    {icon} {text}
-                  </p>
-                ))}
-              </div>
-            )}
           </div>
         </div>
 
@@ -229,7 +225,7 @@ export function ResultPage() {
             onClick={() => dispatch({ type: 'RESET' })}
             className="text-xl text-gray-400 hover:opacity-60 transition-opacity"
           >
-            다시 하기
+            홈으로
           </Link>
         </div>
       </div>
